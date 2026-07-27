@@ -1,0 +1,9 @@
+{
+  "ticker": "PETR4.SA",
+  "window_size": 60,
+  "train_samples": 1479,
+  "test_samples": 426,
+  "mae": 1.3838883638381958,
+  "rmse": 2.011812210083008,
+  "mape": 3.686206102371216
+}
