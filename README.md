@@ -75,6 +75,15 @@ A API sobe em `http://localhost:8000`. O `Dockerfile` instala as dependências, 
 
 ## Endpoints da API
 
+### `GET /prices`
+Endpoint utilitário: busca no Yahoo Finance os últimos preços de fechamento da PETR4.SA, já no formato aceito pelo `/predict`. Útil para testar a API sem precisar baixar dados manualmente.
+
+```bash
+curl "http://localhost:8000/prices?days=60"
+```
+
+Parâmetro `days` (opcional, padrão 60, mínimo 60, máximo 500).
+
 ### `POST /predict`
 Recebe os últimos preços de fechamento (mínimo 60, em ordem cronológica) e devolve a previsão para os próximos dias.
 
@@ -82,6 +91,13 @@ Recebe os últimos preços de fechamento (mínimo 60, em ordem cronológica) e d
 curl -X POST http://localhost:8000/predict \
   -H "Content-Type: application/json" \
   -d '{"prices": [42.1, 42.3, ... 60 valores no total], "days_ahead": 5}'
+```
+
+Dica: dá para encadear os dois comandos e testar tudo com dados reais em uma linha:
+```bash
+curl -s "http://localhost:8000/prices?days=60" \
+  | jq '{prices: .prices, days_ahead: 5}' \
+  | curl -s -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d @-
 ```
 
 Resposta:
@@ -107,18 +123,3 @@ Monitoramento básico da API em produção:
 }
 ```
 Cada requisição também é logada no console (método, rota, latência, se houve erro), o que facilita acompanhar a API rodando em produção (ex: via `docker logs`).
-
-## Roteiro sugerido para o vídeo de demonstração
-
-1. **Contexto (30s)**: explique o problema — prever o preço de fechamento da PETR4.SA usando uma rede LSTM, e mostrar a pipeline completa (dados → modelo → API).
-2. **Dados e pré-processamento (1 min)**: mostre o `train_model.py`, explique que os dados vêm do Yahoo Finance via `yfinance`, que os preços são normalizados e organizados em janelas de 60 dias.
-3. **Modelo (1 min)**: mostre `app/model_def.py`, explique a arquitetura (2 camadas LSTM + camada densa) e o treino com early stopping. Mostre as métricas em `model/metrics.json` (MAE, RMSE, MAPE) e explique o que cada uma significa.
-4. **API (2 min)**: suba a API (local ou Docker), mostre o Swagger (`/docs`), faça uma chamada real em `/predict` com preços reais de PETR4.SA e mostre a previsão. Mostre `/health` e `/metrics`.
-5. **Deploy e monitoramento (1 min)**: mostre o `Dockerfile`/`docker-compose.yml`, explique que a API roda em container, e explique o que o `/metrics` está monitorando (tempo de resposta, uso de CPU/memória, contagem de erros) — isso cobre o requisito de escalabilidade e monitoramento do desafio.
-6. **Fechamento (30s)**: mencione limitações (previsão de ações é inerentemente incerta, o modelo captura padrões históricos mas não eventos externos) e possíveis próximos passos (mais features além do preço de fechamento, deploy em nuvem, dashboard de monitoramento).
-
-## Próximos passos (fora do escopo desta entrega)
-
-- Deploy em um provedor de nuvem (Render, Railway, AWS, etc.) para gerar um link público da API.
-- Adicionar mais features ao modelo (volume, indicadores técnicos, outras ações do setor).
-- Monitoramento mais robusto (Prometheus + Grafana) se o projeto crescer.

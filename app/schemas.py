@@ -1,3 +1,9 @@
+"""
+Modelos Pydantic dos requests/responses da API.
+O FastAPI usa essas classes para validar automaticamente o que chega em cada
+endpoint (ex: rejeita requests com menos de 60 preços) e para gerar a
+documentação interativa em /docs.
+"""
 from pydantic import BaseModel, Field
 
 
@@ -15,6 +21,13 @@ class PredictRequest(BaseModel):
 class PredictResponse(BaseModel):
     ticker: str
     predictions: list[float]
+
+
+class PricesResponse(BaseModel):
+    ticker: str
+    prices: list[float] = Field(
+        description="Últimos preços de fechamento, em ordem cronológica — prontos para usar em /predict."
+    )
 
 
 class HealthResponse(BaseModel):
